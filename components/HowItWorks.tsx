@@ -1,31 +1,8 @@
 import { howItWorksSection } from "@/lib/content";
 
-/** Oversized numeral block; line sits at vertical center (half this value). */
 const NUMBER_BAND_H = "h-[5.5rem]";
-const LINE_OFFSET = "top-[2.75rem]";
 
 type Step = (typeof howItWorksSection.steps)[number];
-
-function StepBody({ step }: { step: Step }) {
-  return (
-    <div className="relative w-full lg:max-w-sm">
-      <div className={`relative ${NUMBER_BAND_H} shrink-0`}>
-        <span
-          className="pointer-events-none absolute left-0 top-0 z-[2] select-none font-display text-[4.5rem] leading-[0.82] text-accent/35 sm:text-[5rem] lg:text-[5.25rem]"
-          aria-hidden
-        >
-          {step.number}
-        </span>
-      </div>
-      <h3 className="relative z-[2] font-display text-2xl uppercase tracking-wide text-text-primary sm:text-3xl">
-        {step.title}
-      </h3>
-      <p className="relative z-[2] mt-3 max-w-xs font-sans text-sm leading-relaxed text-text-muted sm:text-base">
-        {step.description}
-      </p>
-    </div>
-  );
-}
 
 function MobileStep({
   step,
@@ -40,19 +17,49 @@ function MobileStep({
     <li className="relative list-none">
       {index < total - 1 && (
         <div
-          className="absolute left-[2.25rem] top-[6.25rem] h-[calc(100%+2.5rem)] w-0 border-l border-dashed border-accent/45"
+          className="absolute left-[2.25rem] top-[6.25rem] h-[calc(100%+2.5rem)] w-0 border-l border-dashed border-accent/50"
           aria-hidden
         />
       )}
-      <StepBody step={step} />
+      <div className="relative w-full">
+        <div className={`relative ${NUMBER_BAND_H} shrink-0`}>
+          <span
+            className="pointer-events-none absolute left-0 top-0 select-none font-display text-[4.5rem] leading-[0.82] text-accent/35 sm:text-[5rem]"
+            aria-hidden
+          >
+            {step.number}
+          </span>
+        </div>
+        <h3 className="font-display text-2xl uppercase tracking-wide text-text-primary sm:text-3xl">
+          {step.title}
+        </h3>
+        <p className="mt-3 max-w-xs font-sans text-sm leading-relaxed text-text-muted sm:text-base">
+          {step.description}
+        </p>
+      </div>
     </li>
   );
 }
 
-function DesktopStep({ step }: { step: Step }) {
+function DesktopNumeral({ step }: { step: Step }) {
   return (
-    <div role="listitem" className="relative min-w-0">
-      <StepBody step={step} />
+    <div className={`relative min-w-0 ${NUMBER_BAND_H}`} aria-hidden>
+      <span className="pointer-events-none absolute left-0 top-0 select-none font-display text-[5.25rem] leading-[0.82] text-accent/35">
+        {step.number}
+      </span>
+    </div>
+  );
+}
+
+function DesktopCopy({ step }: { step: Step }) {
+  return (
+    <div className="min-w-0 lg:max-w-sm">
+      <h3 className="font-display text-2xl uppercase tracking-wide text-text-primary sm:text-3xl">
+        {step.title}
+      </h3>
+      <p className="mt-3 max-w-xs font-sans text-sm leading-relaxed text-text-muted sm:text-base">
+        {step.description}
+      </p>
     </div>
   );
 }
@@ -85,19 +92,19 @@ export default function HowItWorks() {
             ))}
           </ol>
 
-          {/* One continuous dashed line at the numeral band midline — no split segments, no phase jump */}
-          <div
-            className="relative hidden lg:grid lg:grid-cols-3 lg:gap-x-10 lg:gap-y-0"
-            role="list"
-            aria-label="Process steps"
-          >
-            <div
-              className={`pointer-events-none absolute left-[6%] right-[6%] z-[1] ${LINE_OFFSET} h-0 border-0 border-t border-dashed border-accent/45`}
-              aria-hidden
-            />
-            <DesktopStep step={steps[0]} />
-            <DesktopStep step={steps[1]} />
-            <DesktopStep step={steps[2]} />
+          {/* Desktop: numerals row → dashed rule (never through glyphs) → copy row */}
+          <div className="hidden lg:grid lg:grid-cols-3 lg:gap-x-10">
+            <DesktopNumeral step={steps[0]} />
+            <DesktopNumeral step={steps[1]} />
+            <DesktopNumeral step={steps[2]} />
+
+            <div className="col-span-3 py-4" aria-hidden>
+              <div className="h-px w-full border-0 border-t border-dashed border-accent/55" />
+            </div>
+
+            <DesktopCopy step={steps[0]} />
+            <DesktopCopy step={steps[1]} />
+            <DesktopCopy step={steps[2]} />
           </div>
         </div>
       </div>
